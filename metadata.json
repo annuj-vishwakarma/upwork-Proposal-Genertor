@@ -1,0 +1,5 @@
+{
+  "name": "Upwork Proposal Generator",
+  "description": "An AI-powered application that helps users craft compelling Upwork proposals by analyzing a job description and the user's skills.",
+  "requestFramePermissions": []
+}
