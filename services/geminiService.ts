@@ -1,15 +1,13 @@
 
 import { GoogleGenAI } from "@google/genai";
 
-const API_KEY = process.env.API_KEY;
+export const generateProposal = async (jobDescription: string, userSkills: string, apiKey: string): Promise<string> => {
+  if (!apiKey || !apiKey.trim()) {
+    throw new Error("API Key is required to generate a proposal.");
+  }
 
-if (!API_KEY) {
-    throw new Error("API_KEY environment variable not set");
-}
+  const ai = new GoogleGenAI({ apiKey });
 
-const ai = new GoogleGenAI({ apiKey: API_KEY });
-
-export const generateProposal = async (jobDescription: string, userSkills: string): Promise<string> => {
   const prompt = `
     You are an expert Upwork proposal writer. Your task is to write a compelling, professional, and client-focused proposal based on the provided job description and my skills.
 
@@ -51,6 +49,6 @@ export const generateProposal = async (jobDescription: string, userSkills: strin
     return response.text;
   } catch (error) {
     console.error("Error generating proposal with Gemini API:", error);
-    throw new Error("Failed to communicate with the AI model.");
+    throw new Error("Failed to generate proposal. This could be due to an invalid API key, network issues, or a problem with the AI service. Please double-check your API key and try again.");
   }
 };

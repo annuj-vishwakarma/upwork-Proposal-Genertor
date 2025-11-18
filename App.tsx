@@ -22,16 +22,24 @@ const SparklesIcon: React.FC<{ className?: string }> = ({ className }) => (
   </svg>
 );
 
+const KeyIcon: React.FC<{ className?: string }> = ({ className }) => (
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}>
+        <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 5.25a3 3 0 0 1 3 3m3 0a6 6 0 0 1-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1 1 21.75 8.25Z" />
+    </svg>
+);
+
+
 const App: React.FC = () => {
   const [jobDescription, setJobDescription] = useState<string>('');
   const [userSkills, setUserSkills] = useState<string>('');
+  const [apiKey, setApiKey] = useState<string>('');
   const [generatedProposal, setGeneratedProposal] = useState<string>('');
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleGenerate = useCallback(async () => {
-    if (!jobDescription.trim() || !userSkills.trim()) {
-      setError('Please provide both a job description and your skills.');
+    if (!apiKey.trim() || !jobDescription.trim() || !userSkills.trim()) {
+      setError('Please provide your API key, a job description, and your skills.');
       return;
     }
     setIsLoading(true);
@@ -39,17 +47,17 @@ const App: React.FC = () => {
     setGeneratedProposal('');
 
     try {
-      const proposal = await generateProposal(jobDescription, userSkills);
+      const proposal = await generateProposal(jobDescription, userSkills, apiKey);
       setGeneratedProposal(proposal);
     } catch (err) {
       setError(
-        'Failed to generate proposal. Please check your connection and API key.'
+        err instanceof Error ? err.message : 'An unknown error occurred.'
       );
       console.error(err);
     } finally {
       setIsLoading(false);
     }
-  }, [jobDescription, userSkills]);
+  }, [jobDescription, userSkills, apiKey]);
 
   return (
     <div className="min-h-screen bg-gray-900 text-gray-200 font-sans">
@@ -59,6 +67,31 @@ const App: React.FC = () => {
           {/* Input Section */}
           <div className="flex flex-col space-y-6 bg-gray-800/50 p-6 rounded-2xl shadow-lg border border-gray-700">
             <h2 className="text-2xl font-bold text-indigo-400">Your Details</h2>
+            
+            {/* API Key Input */}
+            <div>
+              <label
+                htmlFor="api-key"
+                className="block text-sm font-medium text-gray-300 mb-2"
+              >
+                Your Gemini API Key
+              </label>
+              <div className="relative">
+                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                    <KeyIcon className="h-5 w-5 text-gray-400" />
+                </div>
+                <input
+                  id="api-key"
+                  type="password"
+                  value={apiKey}
+                  onChange={(e) => setApiKey(e.target.value)}
+                  placeholder="Enter your API key here..."
+                  disabled={isLoading}
+                  className="w-full pl-10 pr-3 py-2 bg-gray-900 border border-gray-700 rounded-md shadow-sm placeholder-gray-500 text-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150 ease-in-out disabled:bg-gray-800 disabled:cursor-not-allowed"
+                />
+              </div>
+            </div>
+
             <TextAreaInput
               label="Job Description"
               value={jobDescription}
@@ -77,7 +110,7 @@ const App: React.FC = () => {
             />
             <button
               onClick={handleGenerate}
-              disabled={isLoading || !jobDescription || !userSkills}
+              disabled={isLoading || !jobDescription || !userSkills || !apiKey}
               className="flex items-center justify-center w-full px-6 py-3 bg-indigo-600 text-white font-semibold rounded-lg shadow-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-gray-900 transition-colors duration-300 disabled:bg-indigo-900 disabled:text-gray-500 disabled:cursor-not-allowed"
             >
               {isLoading ? (
